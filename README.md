@@ -63,8 +63,7 @@ DISABLE_TELEMETRY=1 npx -y skills@1.5.23 add https://github.com/umitaltinozzz/sp
 ### Claude.ai Web & ChatGPT Web (`chatgpt.com`)
 In **Claude.ai** (*Settings → Integrations → Add Remote MCP*) or **ChatGPT** (*Settings → Connectors → Add MCP Server*), add:
 - **Spacefast MCP:** `https://mcp.spacefast.com`
-- **Spacefast Security MCP:** `https://mcp-production-815872d6.up.railway.app/mcp` (primary, Railway)
-- Alternate endpoint: `https://spacefast-sec-mcp.umiqi.workers.dev/mcp` (Cloudflare Workers edge; on the free Workers plan very large scans may report `dataGaps` because of the 50-subrequest limit)
+- **Spacefast Security MCP:** `https://spacefast-sec-mcp.umiqi.workers.dev/mcp` (Cloudflare Workers edge; on the free Workers plan very large scans may report `dataGaps` because of the 50-subrequest limit)
 
 Both endpoints run the same handler and pre-authorize the `https://claude.ai` and `https://chatgpt.com` origins.
 
@@ -94,7 +93,7 @@ flowchart LR
     SFWrite["Write approved package.json diff & republish"]
   end
 
-  subgraph SecMonWorker["spacefast-sec MCP (Railway / Cloudflare Workers)"]
+  subgraph SecMonWorker["spacefast-sec MCP (Cloudflare Workers)"]
     Inv["Multi-ecosystem lockfile & manifest parser"]
     Adv["OSV + cve.now + CISA KEV + FIRST EPSS"]
     Prio["0-100 Priority + Reachability + fp-check"]
