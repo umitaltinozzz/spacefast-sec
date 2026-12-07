@@ -1,0 +1,312 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 440 1000 1060" width="1000" height="1060" role="img" aria-label="SecMon Threat Atlas 2027 — editorial cover illustration">
+  <title>SecMon Threat Atlas 2027</title>
+  <style><![CDATA[
+    @import url('https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=JetBrains+Mono:wght@700&display=swap');
+    .title { font-family: Anton, 'Bebas Neue', Impact, 'Arial Narrow', sans-serif; }
+    .deck  { font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif; font-size: 21px; fill: #141414; }
+    .deck .i { font-style: italic; }
+    .mono  { font-family: 'JetBrains Mono', Consolas, monospace; font-weight: 700; }
+  ]]></style>
+
+  <defs>
+    <clipPath id="globe"><circle cx="600" cy="1040" r="470"/></clipPath>
+
+    <symbol id="pine" viewBox="0 0 20 40"><path d="M10 0 L18 14 H14 L20 26 H13 V40 H7 V26 H0 L6 14 H2 Z"/></symbol>
+
+    <symbol id="person" viewBox="0 0 20 50"><circle cx="10" cy="6" r="5.5"/><path d="M3 14 Q10 11 17 14 L19 34 H15 L14 50 H11 L10 36 L9 50 H6 L5 34 H1 Z"/></symbol>
+
+    <symbol id="robot" viewBox="0 0 24 44">
+      <rect x="11" y="0" width="2" height="5"/>
+      <path fill-rule="evenodd" d="M7 5h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z M8 9h3v3H8z M13 9h3v3h-3z"/>
+      <rect x="3" y="19" width="18" height="14" rx="2"/>
+      <rect x="0" y="20" width="2.5" height="11"/><rect x="21.5" y="20" width="2.5" height="11"/>
+      <rect x="6" y="33" width="4" height="11"/><rect x="14" y="33" width="4" height="11"/>
+    </symbol>
+
+    <symbol id="box" viewBox="0 0 40 36">
+      <path d="M20 0 L39 8.5 L20 17 L1 8.5Z"/><path d="M0 10.5 L19 19 V36 L0 27.5Z"/><path d="M40 10.5 L21 19 V36 L40 27.5Z"/>
+    </symbol>
+
+    <symbol id="rack" viewBox="0 0 34 70">
+      <path fill-rule="evenodd" d="M0 0H34V70H0Z M5 7H24V11H5Z M5 18H24V22H5Z M5 29H24V33H5Z M5 40H24V44H5Z M5 51H24V55H5Z M27 7h3v4h-3z M27 18h3v4h-3z M27 29h3v4h-3z M27 40h3v4h-3z M27 51h3v4h-3z"/>
+    </symbol>
+
+    <symbol id="key" viewBox="0 0 46 20">
+      <path fill-rule="evenodd" d="M0 10 A10 10 0 1 0 20 10 A10 10 0 1 0 0 10Z M5 10 A5 5 0 1 0 15 10 A5 5 0 1 0 5 10Z M19 8 H46 V12 H42 V18 H38 V12 H34 V16 H30 V12 H19Z"/>
+    </symbol>
+
+    <symbol id="bug" viewBox="0 0 24 28">
+      <ellipse cx="12" cy="17" rx="6.5" ry="9"/><circle cx="12" cy="6" r="4"/>
+      <path fill="none" stroke-width="1.8" d="M6 12 L1 9 M6 17 L0 17 M6 22 L1 26 M18 12 L23 9 M18 17 L24 17 M18 22 L23 26 M10 3 L8 0 M14 3 L16 0"/>
+    </symbol>
+
+    <symbol id="flame" viewBox="0 0 40 60"><path d="M10 60 C 2 44, 12 30, 10 12 C 20 24, 24 32, 22 40 C 28 34, 30 26, 27 16 C 40 30, 42 50, 32 60Z"/></symbol>
+
+  </defs>
+
+  <!-- ground -->
+  
+
+  <!-- ===================== MASTHEAD ===================== -->
+  <rect x="540" y="38" width="120" height="76" fill="#D7261E"/>
+  <image href="logo-cream.png" x="560" y="46" width="80" height="39"/>
+  <text x="600" y="104" text-anchor="middle" class="deck" style="font-size:17px; fill:#F4F3EF; letter-spacing:0.5px">SecMon</text>
+
+  <text x="600" y="262" text-anchor="middle" class="title" font-size="150" fill="#141414" textLength="1060" lengthAdjust="spacingAndGlyphs">THREAT ATLAS 2027</text>
+
+  <text x="600" y="312" text-anchor="middle" class="deck">Exposed by default <tspan class="i">.env, .git and source maps in public</tspan> · Secrets in the bundle <tspan class="i">The fail-open fallback</tspan></text>
+  <text x="600" y="342" text-anchor="middle" class="deck">Drift <tspan class="i">Patched locally, vulnerable live</tspan> · Prioritisation <tspan class="i">What actually gets exploited</tspan></text>
+  <text x="600" y="372" text-anchor="middle" class="deck">Agents everywhere <tspan class="i">One audit, eight assistants</tspan> · Fail-closed <tspan class="i">Never “safe” until proven clean</tspan></text>
+
+  <g transform="translate(0 -40)">
+  <!-- ===================== GLOBE: LAND MASSES (clipped) ===================== -->
+  <g clip-path="url(#globe)">
+    <!-- night sky / edge layer -->
+    <path fill="#141414" d="M100 540 H1100 V690 C 980 720, 880 670, 760 700 C 640 730, 560 690, 440 710 C 320 730, 230 700, 100 740 Z"/>
+    <!-- supply-chain wedge -->
+    <path fill="#141414" d="M100 850 C 230 850, 330 930, 305 1030 C 285 1120, 215 1180, 100 1210 Z"/>
+    <!-- leak sea -->
+    <path fill="#D7261E" d="M560 1235 C 740 1195, 900 1235, 1100 1170 V1340 C 940 1365, 760 1310, 560 1330 Z"/>
+    <path fill="none" stroke="#F4F3EF" stroke-width="2.5" stroke-linecap="round" d="M900 1290 q12 -8 24 0 t24 0 M960 1250 q12 -8 24 0 t24 0 M640 1300 q12 -8 24 0 t24 0 M880 1325 q12 -8 24 0 t24 0"/>
+    <!-- underground -->
+    <path fill="#141414" d="M100 1395 C 300 1365, 500 1425, 700 1395 C 860 1372, 1000 1410, 1100 1395 V1600 H100 Z"/>
+  </g>
+
+  <!-- ===================== TOP: DATA CENTRE ON THE RIM ===================== -->
+  <g fill="#141414">
+    <use href="#rack" x="455" y="502" width="34" height="70"/>
+    <use href="#rack" x="497" y="502" width="34" height="70"/>
+    <use href="#rack" x="539" y="502" width="34" height="70"/>
+    <use href="#rack" x="581" y="502" width="34" height="70" fill="#D7261E"/>
+    <use href="#rack" x="623" y="502" width="34" height="70"/>
+    <use href="#rack" x="665" y="502" width="34" height="70"/>
+    <use href="#rack" x="707" y="502" width="34" height="70"/>
+    <rect x="440" y="570" width="320" height="10"/>
+    <use href="#pine" x="404" y="528" width="20" height="44"/>
+    <use href="#pine" x="424" y="540" width="16" height="32"/>
+    <use href="#pine" x="760" y="540" width="16" height="32"/>
+    <use href="#pine" x="776" y="528" width="20" height="44"/>
+  </g>
+
+  <!-- stars -->
+  <g fill="#F4F3EF">
+    <circle cx="230" cy="660" r="2"/><circle cx="285" cy="705" r="1.6"/><circle cx="400" cy="610" r="2"/><circle cx="455" cy="670" r="1.6"/>
+    <circle cx="660" cy="655" r="1.6"/><circle cx="720" cy="610" r="2"/><circle cx="905" cy="650" r="1.6"/><circle cx="950" cy="600" r="2"/>
+    <circle cx="350" cy="690" r="1.4"/><circle cx="1010" cy="660" r="1.4"/><circle cx="500" cy="630" r="1.4"/>
+  </g>
+
+  <!-- satellite -->
+  <g transform="translate(410 662) rotate(-20) scale(0.8)" fill="#F4F3EF">
+    <rect x="-9" y="-12" width="18" height="24"/>
+    <rect x="-52" y="-10" width="38" height="20"/><rect x="14" y="-10" width="38" height="20"/>
+    <path stroke="#141414" stroke-width="2" d="M-42 -10 V10 M-33 -10 V10 M-24 -10 V10 M-52 0 H-14 M24 -10 V10 M33 -10 V10 M42 -10 V10 M14 0 H52"/>
+    <rect x="-1.5" y="-24" width="3" height="12"/>
+  </g>
+
+  <!-- edge cloud + sync rain -->
+  <path transform="translate(800 590) scale(1.4)" fill="#D7261E" d="M0 30 C0 18 10 12 20 14 C24 4 36 0 46 4 C54 0 66 4 68 14 C78 14 84 22 82 30 Z"/>
+  <path stroke="#F4F3EF" stroke-width="3" stroke-linecap="round" d="M822 642 v10 M842 646 v14 M862 642 v10 M882 646 v14 M902 642 v10"/>
+
+
+  <!-- drop.fast: cursor drops a red folder into the world -->
+  <path transform="translate(548 616) scale(1.15)" fill="#F4F3EF" d="M0 0 V40 L10 30 L17 46 L23 43 L16 28 H30 Z"/>
+  <path transform="translate(574 664) scale(1.3)" fill="#D7261E" d="M0 4 Q0 0 4 0 H14 L18 5 H40 Q44 5 44 9 V30 Q44 34 40 34 H4 Q0 34 0 30Z"/>
+  <path stroke="#141414" stroke-width="3" stroke-linecap="round" d="M586 724 v14 M603 728 v22 M620 724 v14"/>
+
+  <!-- ===================== UPPER LEFT: EXPOSED FILES ===================== -->
+  <g transform="translate(212 745)">
+    <path fill="#141414" d="M0 0 H48 L64 16 V84 H0Z"/>
+    <path fill="#F4F3EF" d="M48 0 V16 H64Z"/>
+    <text x="7" y="52" class="title" font-size="19" fill="#F4F3EF">.env</text>
+    <rect x="8" y="62" width="40" height="3" fill="#D7261E"/><rect x="8" y="70" width="30" height="3" fill="#D7261E"/>
+  </g>
+  <use href="#key" fill="#D7261E" transform="translate(272 812) rotate(22)" width="46" height="20"/>
+  <use href="#key" fill="#D7261E" transform="translate(236 848) rotate(-12)" width="40" height="18"/>
+
+  <!-- git tree -->
+  <g transform="translate(352 718)" stroke="#141414" stroke-width="6" stroke-linecap="round" fill="#141414">
+    <path fill="none" d="M30 104 V10 M30 70 L60 45 V15 M30 52 L5 32 V8"/>
+    <circle cx="30" cy="10" r="7" stroke="none"/><circle cx="5" cy="8" r="7" stroke="none"/>
+    <circle cx="30" cy="70" r="7" stroke="none"/><circle cx="30" cy="52" r="7" stroke="none"/>
+    <circle cx="60" cy="15" r="8" stroke="none" fill="#D7261E"/>
+  </g>
+  <g fill="#141414">
+    <use href="#pine" x="196" y="796" width="16" height="32"/>
+    <use href="#pine" x="420" y="790" width="18" height="36"/>
+    <use href="#pine" x="436" y="800" width="14" height="28"/>
+  </g>
+
+  <!-- ===================== UPPER RIGHT: SIGNALS ===================== -->
+  <!-- EPSS chart -->
+  <g transform="translate(686 742)">
+    <path fill="none" stroke="#141414" stroke-width="2.5" d="M0 0 H120 V84 H0Z M24 0 V84 M48 0 V84 M72 0 V84 M96 0 V84 M0 21 H120 M0 42 H120 M0 63 H120"/>
+    <path fill="none" stroke="#D7261E" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" d="M4 76 L28 60 L46 67 L70 36 L88 44 L108 16"/>
+    <path fill="#D7261E" d="M100 6 L124 2 L118 26 Z"/>
+  </g>
+  <!-- radar dish -->
+  <g transform="translate(846 722)">
+    <path fill="#141414" d="M0 20 A38 38 0 0 0 54 74 Z"/>
+    <path stroke="#141414" stroke-width="3" d="M18 52 L40 26"/><circle cx="41" cy="25" r="4" fill="#141414"/>
+    <path fill="#141414" d="M24 60 L16 104 H48 L36 60Z"/>
+    <path fill="none" stroke="#D7261E" stroke-width="4" stroke-linecap="round" d="M52 12 A14 14 0 0 1 62 24 M56 2 A26 26 0 0 1 74 22 M60 -8 A38 38 0 0 1 86 20"/>
+  </g>
+  <!-- KEV target -->
+  <g>
+    <circle cx="996" cy="822" r="34" fill="#141414"/><circle cx="996" cy="822" r="25" fill="#F4F3EF"/>
+    <circle cx="996" cy="822" r="17" fill="#D7261E"/><circle cx="996" cy="822" r="9" fill="#F4F3EF"/><circle cx="996" cy="822" r="4" fill="#141414"/>
+    <path stroke="#141414" stroke-width="4" stroke-linecap="round" d="M996 822 L1042 776"/>
+    <path fill="#141414" d="M1036 770 L1052 764 L1046 782 Z M1040 780 L1056 776 L1048 790Z"/>
+    <rect x="976" y="866" width="40" height="20" fill="#141414"/>
+    <text x="996" y="881" text-anchor="middle" class="mono" font-size="13" fill="#F4F3EF">KEV</text>
+  </g>
+
+  <!-- ===================== CENTRE: THE WATCHERS ===================== -->
+  <g stroke="#D7261E" stroke-width="4" stroke-linecap="round">
+    <path d="M468 902 L445 894 M493 860 L474 844 M530 829 L518 807 M576 812 L571 787 M624 812 L629 787 M670 829 L683 807 M707 860 L726 844 M732 902 L755 894"/>
+  </g>
+  <image href="logo-light.png" x="466" y="886" width="268" height="131"/>
+  <g class="mono" font-size="14">
+    <text x="420" y="1000" fill="#D7261E">0 1 1</text>
+    <text x="736" y="1004" fill="#141414">1 0 0</text>
+    <text x="440" y="1046" fill="#141414">0 1 0 0 1</text>
+    <text x="700" y="1048" fill="#D7261E">1 1 0 1</text>
+    <text x="520" y="1074" fill="#D7261E">1 0</text>
+  </g>
+
+  <!-- magnifier on a cracked package -->
+  <use href="#box" x="574" y="1088" width="52" height="47" fill="#D7261E"/>
+  <path fill="none" stroke="#F4F3EF" stroke-width="2.5" d="M600 1104 L594 1114 L604 1120 L597 1132"/>
+  <circle cx="600" cy="1111" r="42" fill="none" stroke="#141414" stroke-width="8"/>
+  <path stroke="#141414" stroke-width="14" stroke-linecap="round" d="M631 1142 L664 1176"/>
+
+  <!-- ===================== LEFT WEDGE: SUPPLY CHAIN ON FIRE ===================== -->
+  <g clip-path="url(#globe)">
+    <use href="#flame" x="128" y="930" width="44" height="66" fill="#D7261E"/>
+    <use href="#flame" x="232" y="938" width="36" height="56" fill="#D7261E"/>
+    <use href="#flame" x="178" y="912" width="30" height="46" fill="#D7261E"/>
+    <use href="#box" x="158" y="1004" width="40" height="36" fill="#F4F3EF"/>
+    <use href="#box" x="200" y="1004" width="40" height="36" fill="#F4F3EF"/>
+    <use href="#box" x="179" y="971" width="40" height="36" fill="#D7261E"/>
+    <g fill="none" stroke="#F4F3EF" stroke-width="3">
+      <ellipse cx="150" cy="1082" rx="10" ry="6"/><ellipse cx="168" cy="1088" rx="10" ry="6" transform="rotate(20 168 1088)"/>
+      <ellipse cx="186" cy="1094" rx="10" ry="6"/><ellipse cx="204" cy="1100" rx="10" ry="6" transform="rotate(20 204 1100)"/>
+      <ellipse cx="222" cy="1106" rx="10" ry="6"/>
+    </g>
+    <use href="#pine" x="244" y="1050" width="18" height="36" fill="#F4F3EF"/>
+    <use href="#pine" x="262" y="1062" width="14" height="28" fill="#F4F3EF"/>
+    <use href="#pine" x="130" y="1130" width="16" height="32" fill="#F4F3EF"/>
+  </g>
+
+  <!-- ===================== RIGHT: DRIFT (LOCAL → LIVE, broken bridge) ===================== -->
+  <g transform="translate(790 900)">
+    <path fill="#141414" fill-rule="evenodd" d="M0 30 L35 0 L70 30 V80 H0Z M28 52 H42 V80 H28Z"/>
+    <path fill="none" stroke="#F4F3EF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M24 30 L32 38 L46 22"/>
+    <text x="35" y="98" text-anchor="middle" class="mono" font-size="11" fill="#141414">LOCAL</text>
+  </g>
+  <g transform="translate(958 856)">
+    <path fill="#141414" fill-rule="evenodd" d="M0 0 H72 V124 H0Z M10 26h12v10H10z M30 26h12v10H30z M50 26h12v10H50z M10 46h12v10H10z M30 46h12v10H30z M50 46h12v10H50z M10 66h12v10H10z M50 66h12v10H50z M10 86h12v10H10z M30 86h12v10H30z M50 86h12v10H50z M28 104h16v20H28z"/>
+    <text x="36" y="17" text-anchor="middle" class="mono" font-size="12" fill="#F4F3EF">LIVE</text>
+    <path fill="none" stroke="#D7261E" stroke-width="5" stroke-linejoin="round" d="M44 24 L30 44 L46 60 L26 82 L40 100"/>
+  </g>
+  <g fill="#141414">
+    <path d="M860 960 H904 L898 970 H860Z"/><path d="M922 966 L930 960 H958 V970 H924Z"/>
+    <rect x="874" y="970" width="6" height="30"/><rect x="938" y="970" width="6" height="30"/>
+  </g>
+  <g fill="#D7261E">
+    <path d="M912 980 q-5 8 0 11 q5 -3 0 -11Z"/><path d="M909 1000 q-5 8 0 11 q5 -3 0 -11Z"/><path d="M913 1020 q-5 8 0 11 q5 -3 0 -11Z"/>
+  </g>
+
+  <!-- unpinned dependency tower, leaning -->
+  <g fill="#141414">
+    <use href="#box" x="790" y="1132" width="40" height="36"/>
+    <use href="#box" x="832" y="1132" width="40" height="36"/>
+    <use href="#box" x="811" y="1099" width="40" height="36" transform="rotate(4 831 1117)"/>
+    <use href="#box" x="818" y="1066" width="40" height="36" transform="rotate(9 838 1084)"/>
+  </g>
+  <use href="#box" x="830" y="1032" width="40" height="36" fill="#D7261E" transform="rotate(17 850 1050)"/>
+  <text x="880" y="1040" class="mono" font-size="22" fill="#D7261E">^</text>
+  <text x="772" y="1080" class="mono" font-size="16" fill="#141414">^</text>
+  <g fill="#141414">
+    <use href="#pine" x="1000" y="1060" width="20" height="40"/>
+    <use href="#pine" x="1022" y="1074" width="16" height="32"/>
+    <use href="#pine" x="982" y="1084" width="14" height="28"/>
+  </g>
+
+  <!-- ===================== LOWER LEFT: AGENTS + HUMAN APPROVAL ===================== -->
+  <g fill="#141414">
+    <use href="#robot" x="188" y="1170" width="22" height="40"/>
+    <use href="#robot" x="218" y="1170" width="22" height="40"/>
+    <use href="#robot" x="248" y="1170" width="22" height="40"/>
+    <use href="#robot" x="278" y="1170" width="22" height="40"/>
+    <use href="#robot" x="308" y="1170" width="22" height="40" fill="#D7261E"/>
+    <use href="#robot" x="338" y="1170" width="22" height="40"/>
+    <use href="#robot" x="368" y="1170" width="22" height="40"/>
+    <use href="#robot" x="398" y="1170" width="22" height="40"/>
+    <rect x="180" y="1211" width="410" height="3"/>
+    <use href="#person" x="440" y="1142" width="28" height="70"/>
+  </g>
+  <path stroke="#141414" stroke-width="5" stroke-linecap="round" d="M462 1162 L490 1146"/>
+  <g transform="translate(488 1118)">
+    <rect width="100" height="70" fill="#141414"/>
+    <rect x="10" y="11" width="58" height="5" fill="#F4F3EF"/>
+    <rect x="10" y="23" width="68" height="5" fill="#D7261E"/>
+    <rect x="10" y="35" width="48" height="5" fill="#F4F3EF"/>
+    <rect x="10" y="47" width="62" height="5" fill="#D7261E"/>
+    <text x="84" y="18" class="mono" font-size="12" fill="#F4F3EF">+</text>
+    <text x="84" y="30" class="mono" font-size="12" fill="#D7261E">−</text>
+    <text x="84" y="42" class="mono" font-size="12" fill="#F4F3EF">+</text>
+    <text x="84" y="54" class="mono" font-size="12" fill="#D7261E">−</text>
+    <path stroke="#141414" stroke-width="4" d="M20 70 L14 93 M80 70 L86 93"/>
+  </g>
+
+  <!-- broken padlock -->
+  <g transform="translate(296 1250)">
+    <path fill="none" stroke="#141414" stroke-width="8" stroke-linecap="round" d="M10 30 V18 A18 18 0 0 1 46 18 V8" transform="rotate(-18 10 30) translate(-6 -6)"/>
+    <path fill="#141414" fill-rule="evenodd" d="M0 30 H56 V74 H0Z M24 44 A5 5 0 1 0 32 44 A5 5 0 1 0 24 44Z M26 48 H30 V62 H26Z"/>
+  </g>
+  <g fill="#141414">
+    <use href="#pine" x="410" y="1262" width="18" height="36"/>
+    <use href="#pine" x="428" y="1274" width="14" height="28"/>
+    <use href="#pine" x="486" y="1282" width="18" height="36"/>
+    <use href="#pine" x="504" y="1292" width="14" height="28"/>
+    <use href="#pine" x="182" y="1246" width="18" height="36"/>
+    <use href="#pine" x="200" y="1258" width="14" height="28"/>
+  </g>
+
+  <!-- ===================== RED SEA: CONTAINER SHIP OF DEPENDENCIES ===================== -->
+  <g transform="translate(720 1192)">
+    <path fill="#141414" d="M0 25 H150 L132 50 H14Z"/>
+    <path fill="#141414" d="M115 0 H135 V25 H115Z"/>
+    <rect x="10" y="12" width="22" height="12" fill="#141414"/><rect x="34" y="12" width="22" height="12" fill="#F4F3EF"/>
+    <rect x="58" y="12" width="22" height="12" fill="#141414"/><rect x="82" y="12" width="22" height="12" fill="#141414"/>
+    <rect x="22" y="0" width="22" height="11" fill="#141414"/><rect x="46" y="0" width="22" height="11" fill="#141414"/><rect x="70" y="0" width="22" height="11" fill="#141414"/>
+    <path fill="none" stroke="#141414" stroke-width="3" stroke-dasharray="5 3" d="M6 30 C 0 46, -10 60, -22 80"/>
+  </g>
+
+  <!-- ===================== UNDERWORLD (on black ground) ===================== -->
+  <g transform="translate(348 1404) scale(1.2)">
+    <path fill="#F4F3EF" fill-rule="evenodd" d="M20 0 C 8 0, 2 10, 2 22 L 0 50 H40 L38 22 C 38 10, 32 0, 20 0Z M20 8 C 13 8, 10 15, 11 24 C 14 28, 26 28, 29 24 C 30 15, 27 8, 20 8Z"/>
+  </g>
+  <path fill="#D7261E" d="M400 1430 H432 V1452 H400Z M394 1452 H438 L444 1460 H388Z"/>
+  <use href="#bug" x="468" y="1434" width="22" height="26" fill="#F4F3EF" stroke="#F4F3EF"/>
+  <use href="#bug" x="508" y="1458" width="18" height="22" fill="#D7261E" stroke="#D7261E"/>
+  <use href="#bug" x="300" y="1432" width="16" height="20" fill="#D7261E" stroke="#D7261E"/>
+  <!-- fail-closed shield -->
+  <g transform="translate(608 1402)">
+    <path fill="#F4F3EF" d="M0 0 L30 8 V30 C30 46 18 56 0 62 C-18 56 -30 46 -30 30 V8Z"/>
+    <path fill="none" stroke="#D7261E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M-12 30 L-3 39 L13 21"/>
+  </g>
+  <!-- users waiting -->
+  <g fill="#F4F3EF">
+    <use href="#person" x="700" y="1408" width="18" height="45"/>
+    <use href="#person" x="722" y="1404" width="18" height="45"/>
+    <use href="#person" x="744" y="1408" width="18" height="45"/>
+    <use href="#person" x="766" y="1402" width="18" height="45"/>
+    <use href="#person" x="788" y="1406" width="18" height="45"/>
+    <use href="#person" x="810" y="1410" width="18" height="45"/>
+  </g>
+  </g>
+
+  <!-- ===================== FOOTER ===================== -->
+  <text x="600" y="1572" text-anchor="middle" class="mono" font-size="13" fill="#141414" letter-spacing="2">SPACEFAST-SEC · SIX-PHASE SECURITY AUDIT · CVE.NOW + OSV + CISA KEV + EPSS · FAIL-CLOSED BY DESIGN</text>
+</svg>
