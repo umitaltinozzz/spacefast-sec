@@ -1,0 +1,985 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const REPO = "https://github.com/umitaltinozzz/spacefast-sec";
+
+// Real output from the live Worker (scan_space_full, lodash@4.17.15 locked + imported).
+const findings = [
+  { id: "GHSA-35jh-r3h4-6jhm", title: "Command injection in lodash.template", sev: "high", cvss: "7.2", epss: "20.2%", fix: "4.17.21", score: 55 },
+  { id: "GHSA-p6mc-m468-83gw", title: "Prototype pollution in lodash", sev: "high", cvss: "7.4", epss: "5.2%", fix: "4.17.19", score: 49 },
+  { id: "GHSA-29mw-wpgm-hmr9", title: "ReDoS in lodash", sev: "medium", cvss: "5.3", epss: "7.4%", fix: "4.17.21", score: 37 },
+];
+
+const steps = [
+  {
+    n: "01",
+    title: "Read the Space",
+    body: "The official Spacefast MCP lists the Space and fetches its manifests, lockfiles and source. Secret files are passed by path only, never by content.",
+  },
+  {
+    n: "02",
+    title: "Audit, fail-closed",
+    body: "SecMon checks dependencies against OSV, CISA KEV, FIRST EPSS and cve.now, scans code for leaked keys and unsafe defaults, and probes the live URL.",
+  },
+  {
+    n: "03",
+    title: "Approve the fix",
+    body: "You get a real unified diff for package.json. Nothing changes until you say yes; then the Spacefast MCP writes it and republishes.",
+  },
+];
+
+const verdicts = [
+  {
+    tag: "confirmed",
+    tone: "bad",
+    body: "The locked version is affected and the package is imported in your code, or it is a direct dependency with an actively exploited (KEV) advisory.",
+  },
+  {
+    tag: "needs_validation",
+    tone: "warn",
+    body: "Anything it cannot prove: no lockfile, an unpinned range, a transitive package, an upstream outage, a probe that timed out.",
+  },
+  {
+    tag: "rejected",
+    tone: "muted",
+    body: "Disproved noise: dev-only packages never imported at runtime, or an SPA returning index.html for /.env.",
+  },
+];
+
+const checks = [
+  {
+    title: "Dependencies",
+    body: "npm, pnpm, yarn (incl. berry), pip, Cargo and Go lockfiles. 0–100 priority from severity, KEV, EPSS, reachability and exposure.",
+    meta: "OSV · CISA KEV · FIRST EPSS · cve.now",
+  },
+  {
+    title: "Secrets & unsafe code",
+    body: "Hardcoded keys, VITE_ / NEXT_PUBLIC_ leaks into the client bundle, fail-open fallbacks, disabled TLS, eval, SQL interpolation.",
+    meta: "every snippet redacted",
+  },
+  {
+    title: "Live deployment",
+    body: "Downloadable /.env, /.git/HEAD, manifests and source maps on *.space.fast, plus CSP, HSTS and framing headers.",
+    meta: "SSRF-guarded, Spacefast hosts only",
+  },
+  {
+    title: "Drift & remediation",
+    body: "Spots fixes made locally but never published, and writes the package.json patch with the right override field for npm, pnpm or yarn.",
+    meta: "diff first, approval always",
+  },
+];
+
+const journey = [
+  {
+    tag: "origin",
+    title: "A local-first security monitor",
+    body: "SecMon started as a desktop app that keeps findings on the device and refuses to say “safe” without evidence. That rule carried over unchanged.",
+    image: true,
+  },
+  {
+    tag: "v0.1",
+    title: "Adapted for Spacefast",
+    body: "Six MCP tools and a skill that coordinates with the official Spacefast MCP in the same chat: one reads and writes the Space, the other only audits.",
+  },
+  {
+    tag: "v0.2",
+    title: "Audited adversarially, then hardened",
+    body: "An independent review found fail-open paths, SSRF gaps and a redaction leak. Every one was fixed and pinned with a regression test.",
+  },
+  {
+    tag: "live",
+    title: "Running on Cloudflare Workers",
+    body: "A Streamable HTTP MCP endpoint that works from ChatGPT, Claude, Cursor and Codex. No API keys; every data source is public.",
+  },
+  {
+    tag: "next",
+    title: "Published on Spacefast",
+    body: "This page is served from a public repo on Spacefast. Next step is a recorded walkthrough of a full audit in ChatGPT.",
+  },
+];
+---
+
+<Layout>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="SecMon for Spacefast, home">
+        <img src="/logo-dark.png" alt="" width="28" height="14" />
+        <span class="brand-name">SecMon</span>
+        <span class="brand-sub">for Spacefast</span>
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#demo">Demo</a>
+        <a href="#how">How it works</a>
+        <a href="#principle">Principle</a>
+        <a href="#journey">Journey</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn btn-primary" href={REPO} target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero container">
+      <p class="eyebrow">MCP server · runs next to the official Spacefast MCP</p>
+      <h1>Security review for every Space, without leaving the chat.</h1>
+      <p class="lead">
+        SecMon for Spacefast reads a Space through the Spacefast MCP, checks its dependencies, secrets and live
+        deployment, and proposes a fix you approve. It never calls a Space clean unless it can prove it.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="#demo">Watch the demo</a>
+        <a class="btn btn-secondary btn-lg" href={REPO} target="_blank" rel="noopener">View source</a>
+      </div>
+      <ul class="facts" aria-label="Project facts">
+        <li><span class="dot ok"></span>Live endpoint</li>
+        <li>6 tools</li>
+        <li>67 tests</li>
+        <li>No API keys</li>
+      </ul>
+    </section>
+
+    <!-- Product panel: real scan output -->
+    <section class="container" aria-label="Example scan result">
+      <div class="panel product">
+        <div class="product-bar">
+          <span class="mono subtle">scan_space_full</span>
+          <span class="mono subtle">·</span>
+          <span class="mono">demo.space.fast</span>
+          <span class="badge badge-bad">VULNERABLE</span>
+        </div>
+        <div class="product-body">
+          <div class="summary">
+            <div>
+              <div class="mono subtle small">dependency findings</div>
+              <div class="stat">5 <span>confirmed</span></div>
+            </div>
+            <div>
+              <div class="mono subtle small">data gaps</div>
+              <div class="stat">0 <span>sources failed</span></div>
+            </div>
+            <div>
+              <div class="mono subtle small">reachability</div>
+              <div class="stat mono-stat">src/a.ts</div>
+            </div>
+          </div>
+          <div class="table" role="table" aria-label="Top findings">
+            <div class="row head" role="row">
+              <span role="columnheader">Advisory</span>
+              <span role="columnheader">Severity</span>
+              <span role="columnheader" class="hide-sm">CVSS</span>
+              <span role="columnheader" class="hide-sm">EPSS</span>
+              <span role="columnheader">Fix</span>
+              <span role="columnheader" class="right">Priority</span>
+            </div>
+            {
+              findings.map((f) => (
+                <div class="row" role="row">
+                  <span role="cell" class="adv">
+                    <span class="mono">{f.id}</span>
+                    <span class="subtle small">{f.title}</span>
+                  </span>
+                  <span role="cell">
+                    <span class={`sev sev-${f.sev}`}>{f.sev}</span>
+                  </span>
+                  <span role="cell" class="mono hide-sm">{f.cvss}</span>
+                  <span role="cell" class="mono hide-sm">{f.epss}</span>
+                  <span role="cell" class="mono">{f.fix}</span>
+                  <span role="cell" class="right">
+                    <span class="score">
+                      <span class="score-bar" style={`width:${f.score}%`} />
+                    </span>
+                    <span class="mono">{f.score}</span>
+                  </span>
+                </div>
+              ))
+            }
+          </div>
+          <pre class="diff" aria-label="Proposed patch"><span class="subtle">--- a/package.json
++++ b/package.json
+@@ -1,5 +1,5 @@</span>
+ {"{"}
+   "dependencies": {"{"}
+<span class="del">-    "lodash": "4.17.15"</span>
+<span class="add">+    "lodash": "4.18.0"</span>
+   {"}"}
+ {"}"}</pre>
+        </div>
+      </div>
+      <p class="caption">Real output from the live Worker for a locked <span class="mono">lodash@4.17.15</span> imported in source.</p>
+    </section>
+
+    <!-- Demo -->
+    <section id="demo" class="section container">
+      <p class="eyebrow">Demo</p>
+      <h2>A full audit from your AI assistant, start to finish.</h2>
+      <p class="lead narrow">
+        Works in any MCP client: ChatGPT, Claude, Cursor, Codex. Connect the Spacefast MCP and SecMon side by side, then
+        pick a Space, scan it, review the findings, approve the patch and republish.
+      </p>
+      <div class="panel video-frame">
+        <video
+          src="/secmon-demo.mp4"
+          poster="/secmon-demo-poster.jpg"
+          controls
+          playsinline
+          preload="metadata"
+          aria-label="SecMon for Spacefast walkthrough: drop a folder, ask in ChatGPT, review the findings, approve the fix"
+        ></video>
+      </div>
+      <p class="caption">70-second walkthrough of a real run on atomic-wave.space.fast. Sound on.</p>
+    </section>
+
+    <!-- How it works -->
+    <section id="how" class="section container">
+      <p class="eyebrow">How it works</p>
+      <h2>Two MCP servers, one conversation.</h2>
+      <p class="lead narrow">
+        Spacefast's own MCP keeps every read and write. SecMon is read-only: it only ever returns findings and a
+        proposed diff.
+      </p>
+      <div class="panel flow" role="img" aria-label="Flow: Space files go through the Spacefast MCP to your AI assistant, which sends them to SecMon; SecMon checks public advisory sources and the live Space, then returns findings and a diff.">
+        <div class="node">
+          <span class="mono subtle small">your project</span>
+          <strong>Space</strong>
+          <span class="node-sub">files on *.space.fast</span>
+        </div>
+        <span class="edge" aria-hidden="true"><span class="mono small">files</span></span>
+        <div class="node">
+          <span class="mono subtle small">reads · writes · publishes</span>
+          <strong>Spacefast MCP</strong>
+          <span class="node-sub">official, by Spacefast</span>
+        </div>
+        <span class="edge" aria-hidden="true"><span class="mono small">files</span></span>
+        <div class="node node-hub">
+          <span class="mono subtle small">any MCP client</span>
+          <strong>AI assistant</strong>
+          <span class="node-sub">ChatGPT · Claude · Cursor</span>
+        </div>
+        <span class="edge" aria-hidden="true"><span class="mono small">files ⇄ findings</span></span>
+        <div class="node node-accent">
+          <span class="mono subtle small">read-only</span>
+          <strong>SecMon MCP</strong>
+          <span class="node-sub">audit engine</span>
+        </div>
+        <span class="edge" aria-hidden="true"><span class="mono small">lookups</span></span>
+        <div class="node">
+          <span class="mono subtle small">public, keyless</span>
+          <strong>Advisory data</strong>
+          <span class="node-sub">OSV · KEV · EPSS · cve.now</span>
+        </div>
+      </div>
+      <div class="grid three">
+        {
+          steps.map((s) => (
+            <div class="card">
+              <span class="mono step">{s.n}</span>
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Principle -->
+    <section id="principle" class="section container">
+      <p class="eyebrow">Principle</p>
+      <h2>Fail-closed by default.</h2>
+      <p class="lead narrow">
+        Most scanners report “no issues” when a feed is down or a lockfile is missing. SecMon reports what it could not
+        verify instead. A Space is <span class="mono ink">clean</span> only when nothing is left unproven.
+      </p>
+      <div class="grid three">
+        {
+          verdicts.map((v) => (
+            <div class="card">
+              <span class={`verdict verdict-${v.tone}`}>{v.tag}</span>
+              <p>{v.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Checks -->
+    <section class="section container" aria-labelledby="checks-title">
+      <p class="eyebrow">Coverage</p>
+      <h2 id="checks-title">What every scan looks at.</h2>
+      <div class="grid two">
+        {
+          checks.map((c) => (
+            <div class="card">
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
+              <span class="mono subtle small">{c.meta}</span>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Journey -->
+    <section id="journey" class="section container">
+      <p class="eyebrow">Journey</p>
+      <h2>How it got here.</h2>
+      <ol class="timeline">
+        {
+          journey.map((j) => (
+            <li class="tl-row">
+              <span class="mono tl-tag">{j.tag}</span>
+              <div class="tl-body">
+                <h3>{j.title}</h3>
+                <p>{j.body}</p>
+                {j.image && (
+                  <div class="panel shot">
+                    <img
+                      src="/review-dark.png"
+                      alt="SecMon desktop app: review screen listing findings that need attention, with 'Could not verify' states"
+                      loading="lazy"
+                      width="1440"
+                      height="1500"
+                    />
+                  </div>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>SecMon for Spacefast is an independent project and is not affiliated with Spacefast or Automattic.</span>
+      <span class="footer-links">
+        <a href={REPO} target="_blank" rel="noopener">GitHub</a>
+        <a href={`${REPO}/blob/main/skills/spacefast-security/SKILL.md`} target="_blank" rel="noopener">Skill</a>
+      </span>
+    </div>
+  </footer>
+</Layout>
+
+<style>
+  .container {
+    width: 100%;
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Nav */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--canvas) 85%, transparent);
+    backdrop-filter: saturate(140%) blur(10px);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .nav-inner {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+  }
+  .brand img {
+    width: 28px;
+    height: auto;
+    opacity: 0.9;
+  }
+  .brand-name {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .brand-sub {
+    color: var(--ink-subtle);
+    font-size: 14px;
+  }
+  .nav-links {
+    display: flex;
+    gap: 24px;
+    font-size: 14px;
+    color: var(--ink-subtle);
+  }
+  .nav-links a:hover {
+    color: var(--ink);
+  }
+  .nav-cta {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn-lg {
+    height: 40px;
+    padding: 0 18px;
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--canvas);
+  }
+  .btn-primary:hover {
+    background: #ffffff;
+  }
+  .btn-secondary {
+    background: var(--surface-1);
+    color: var(--ink);
+    border-color: var(--hairline);
+  }
+  .btn-secondary:hover {
+    border-color: var(--hairline-strong);
+    background: var(--surface-2);
+  }
+
+  /* Type */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-subtle);
+    margin: 0 0 16px;
+  }
+  h1,
+  h2,
+  h3 {
+    color: var(--ink);
+    font-weight: 600;
+    margin: 0;
+  }
+  h1 {
+    font-size: clamp(40px, 6.4vw, 72px);
+    line-height: 1.04;
+    letter-spacing: -0.045em;
+    max-width: 15ch;
+  }
+  h2 {
+    font-size: clamp(30px, 4vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    max-width: 22ch;
+  }
+  h3 {
+    font-size: 18px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+  }
+  .lead {
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--ink-subtle);
+    margin: 20px 0 0;
+    max-width: 60ch;
+  }
+  .narrow {
+    max-width: 56ch;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+  .subtle {
+    color: var(--ink-subtle);
+  }
+  .small {
+    font-size: 12px;
+  }
+  .ink {
+    color: var(--ink);
+  }
+
+  /* Hero */
+  .hero {
+    padding-top: 112px;
+    padding-bottom: 64px;
+  }
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .facts {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding: 0;
+    margin: 40px 0 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-subtle);
+  }
+  .facts li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink-tertiary);
+  }
+  .dot.ok {
+    background: var(--accent);
+  }
+
+  /* Panels & cards */
+  .panel {
+    background: var(--surface-1);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-xl);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  }
+  .card {
+    background: var(--surface-1);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ink-subtle);
+  }
+  .grid {
+    display: grid;
+    gap: 12px;
+    margin-top: 40px;
+  }
+  .grid.three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .grid.two {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .step {
+    color: var(--ink-tertiary);
+  }
+
+  .section {
+    padding-top: 128px;
+  }
+  .caption {
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: var(--ink-tertiary);
+  }
+
+  /* Product panel */
+  .product {
+    overflow: hidden;
+  }
+  .product-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--surface-2);
+    color: var(--ink-muted);
+  }
+  .badge {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline-strong);
+  }
+  .badge-bad {
+    color: var(--sev-critical);
+    border-color: color-mix(in srgb, var(--sev-critical) 40%, transparent);
+    background: color-mix(in srgb, var(--sev-critical) 8%, transparent);
+  }
+  .product-body {
+    padding: 20px;
+    display: grid;
+    gap: 20px;
+  }
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .summary > div {
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+  .stat {
+    color: var(--ink);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    margin-top: 4px;
+  }
+  .stat span {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-subtle);
+    letter-spacing: 0;
+  }
+  .mono-stat {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 400;
+    padding-top: 6px;
+  }
+  .table {
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 2.6fr) 0.9fr 0.6fr 0.7fr 0.8fr 1.2fr;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--hairline);
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+  .row.head {
+    border-top: 0;
+    background: var(--surface-2);
+    font-size: 12px;
+    color: var(--ink-tertiary);
+  }
+  .adv {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .adv .mono {
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .right {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sev {
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .sev-high {
+    color: var(--sev-high);
+  }
+  .sev-medium {
+    color: var(--sev-medium);
+  }
+  .sev-critical {
+    color: var(--sev-critical);
+  }
+  .score {
+    width: 64px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--surface-3);
+    overflow: hidden;
+  }
+  .score-bar {
+    display: block;
+    height: 100%;
+    background: var(--ink-muted);
+  }
+  .diff {
+    margin: 0;
+    padding: 16px;
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink-subtle);
+    overflow-x: auto;
+  }
+  .del {
+    color: var(--sev-critical);
+  }
+  .add {
+    color: var(--accent);
+  }
+
+  /* Video placeholder */
+  .video {
+    margin-top: 40px;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .play {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+    background: var(--surface-2);
+    border: 1px solid var(--hairline-strong);
+  }
+
+  /* Flow diagram */
+  .flow {
+    margin-top: 40px;
+    padding: 28px;
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    border-radius: var(--radius-lg);
+  }
+  .node {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+  }
+  .node strong {
+    color: var(--ink);
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+  .node-sub {
+    font-size: 12px;
+    color: var(--ink-subtle);
+  }
+  .node-hub {
+    border-color: var(--hairline-strong);
+  }
+  .node-accent {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .edge {
+    flex: 0 0 64px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .edge::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 50%;
+    border-top: 1px dashed var(--hairline-strong);
+  }
+  .edge .mono {
+    position: relative;
+    background: var(--surface-1);
+    padding: 2px 4px;
+    color: var(--ink-tertiary);
+    font-size: 10px;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+
+  /* Demo video */
+  .video-frame {
+    margin-top: 40px;
+    padding: 10px;
+    border-radius: var(--radius-xl);
+  }
+  .video-frame video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-lg);
+    background: #000;
+  }
+
+  /* Verdicts */
+  .verdict {
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline-strong);
+    color: var(--ink-muted);
+  }
+  .verdict-bad {
+    color: var(--sev-critical);
+    border-color: color-mix(in srgb, var(--sev-critical) 35%, transparent);
+  }
+  .verdict-warn {
+    color: var(--sev-high);
+    border-color: color-mix(in srgb, var(--sev-high) 35%, transparent);
+  }
+  .verdict-muted {
+    color: var(--ink-subtle);
+  }
+
+  /* Timeline */
+  .timeline {
+    list-style: none;
+    padding: 0;
+    margin: 40px 0 0;
+    border-top: 1px solid var(--hairline);
+  }
+  .tl-row {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 24px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .tl-tag {
+    color: var(--ink-subtle);
+    padding-top: 2px;
+  }
+  .tl-body p {
+    margin: 8px 0 0;
+    color: var(--ink-subtle);
+    max-width: 62ch;
+  }
+  .shot {
+    margin-top: 20px;
+    max-width: 560px;
+    padding: 8px;
+    border-radius: var(--radius-lg);
+  }
+  .shot img {
+    border-radius: var(--radius-md);
+    aspect-ratio: 1440 / 900;
+    object-fit: cover;
+    object-position: top left;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 128px;
+    border-top: 1px solid var(--hairline);
+    padding: 32px 0 48px;
+    font-size: 13px;
+    color: var(--ink-tertiary);
+  }
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .footer-links {
+    display: flex;
+    gap: 20px;
+  }
+  .footer-links a:hover {
+    color: var(--ink);
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .nav-links {
+      display: none;
+    }
+    .flow {
+      flex-direction: column;
+      padding: 16px;
+    }
+    .edge {
+      flex: 0 0 36px;
+    }
+    .edge::before {
+      left: 50%;
+      right: auto;
+      top: 4px;
+      bottom: 4px;
+      border-top: 0;
+      border-left: 1px dashed var(--hairline-strong);
+    }
+    .grid.three {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 720px) {
+    .container {
+      padding: 0 16px;
+    }
+    .hero {
+      padding-top: 72px;
+    }
+    .section {
+      padding-top: 88px;
+    }
+    .grid.two,
+    .summary {
+      grid-template-columns: 1fr;
+    }
+    .row {
+      grid-template-columns: minmax(0, 2fr) 0.8fr 0.8fr 1fr;
+    }
+    .hide-sm {
+      display: none;
+    }
+    .score {
+      display: none;
+    }
+    .tl-row {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .product-bar {
+      flex-wrap: wrap;
+      padding: 12px 16px;
+    }
+    .product-bar .subtle {
+      display: none;
+    }
+    .product-body {
+      padding: 16px;
+    }
+    .brand-sub {
+      display: none;
+    }
+  }
+</style>
